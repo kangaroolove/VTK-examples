@@ -150,16 +150,13 @@ bool VTKOpenGLWidget::readNiftiImage(const QString &fileName,
 }
 
 void VTKOpenGLWidget::createTestData() {
-    QString inputFileName = "D:/work/test_sample/fifthItem/robot_scan_10-29-44_04-06-2025_us_seg.nii.gz";
-    QString mriFileName = "D:/MRI.nii.gz";
+    QString inputFileName =
+        "D:/work/test_sample/fifthItem/"
+        "robot_scan_10-29-44_04-06-2025_us_seg.nii.gz";
 
     vtkNew<vtkMatrix4x4> matrix;
     vtkNew<vtkImageData> imageData;
     if (!readNiftiImage(inputFileName, imageData, matrix)) return;
-
-    vtkNew<vtkMatrix4x4> mriMatrix;
-    vtkNew<vtkImageData> mriImage;
-    // if (!readNiftiImage(mriFileName, mriImage, mriMatrix)) return;
 
     auto image = imageData.Get();
 
@@ -195,87 +192,14 @@ void VTKOpenGLWidget::createTestData() {
             region[i] = extentArray->GetValue(EXTENT_SIZE * r + i);
 
         std::cout << "extent: [" << region[0] << "," << region[1] << ","
-                  << region[2] << "," << region[3] << ","
-                  << region[4] << "," << region[5] << "]" << std::endl;
-
-        // Build per-voxel stencil for this region's label
-        // vtkNew<vtkImageThreshold> labelThreshold;
-        // labelThreshold->SetInputData(connectivityFilter->GetOutput());
-        // labelThreshold->ThresholdBetween(labelArray->GetValue(r),
-        //                                  labelArray->GetValue(r));
-        // labelThreshold->ReplaceInOn();
-        // labelThreshold->SetInValue(1);
-        // labelThreshold->ReplaceOutOn();
-        // labelThreshold->SetOutValue(0);
-        // labelThreshold->Update();
-
-        // vtkNew<vtkImageToImageStencil> labelStencil;
-        // labelStencil->SetInputData(labelThreshold->GetOutput());
-        // labelStencil->ThresholdByUpper(1);
-        // labelStencil->Update();
-
-        // Check MRI overlap first — skip region if no intersection
-        // vtkNew<vtkImageStencil> mriStencil;
-        // mriStencil->SetInputData(mriImage);
-        // mriStencil->SetStencilConnection(labelStencil->GetOutputPort());
-        // mriStencil->SetBackgroundValue(0);
-        // mriStencil->ReverseStencilOff();
-        // mriStencil->Update();
-
-        // vtkNew<vtkImageStencil> lesionStencil;
-        // lesionStencil->SetInputData(image);
-        // lesionStencil->SetStencilConnection(labelStencil->GetOutputPort());
-        // lesionStencil->SetBackgroundValue(0);
-        // lesionStencil->ReverseStencilOff();
-        // lesionStencil->Update();
-
-        // To verify the intersetion part
-        // saveImage(lesionStencil->GetOutput(), matrix,
-        //           QString("D:/lesionSegmentation_%1.nii.gz").arg(r));
-
-        // double scalarRange[2];
-        // mriStencil->GetOutput()->GetScalarRange(scalarRange);
-        // if (scalarRange[1] == 0) {
-        //     std::cout << "region " << r << " has no MRI overlap, skipping"
-        //               << std::endl;
-        //     continue;
-        // }
-
-        // saveImage(mriStencil->GetOutput(), mriMatrix,
-        //           QString("D:/mriIntersection_%1.nii.gz").arg(r));
+                  << region[2] << "," << region[3] << "," << region[4] << ","
+                  << region[5] << "]" << std::endl;
     }
 
-    // Keep only the largest region. With the default seed-scalar label mode
-    // the region's voxels are 1 and everything else is 0, which matches the
-    // original binary segmentation, so the filter output can replace it.
     if (rn > 0) {
         image->DeepCopy(connectivityFilter->GetOutput());
         saveImage(image, matrix, "D:/largestSegment.nii.gz");
     }
-
-    vtkNew<vtkImageReslice> reslice;
-    reslice->SetInputData(imageData);
-    reslice->Update();
-
-    // reslice->GetOutput()->Print(std::cout);
-
-    vtkNew<vtkTransform> transform;
-    transform->SetMatrix(matrix);
-
-    vtkNew<vtkImageResliceMapper> mapper;
-    mapper->SetInputData(reslice->GetOutput());
-    mapper->SetSliceAtFocalPoint(true);
-    mapper->SetSliceFacesCamera(true);
-
-    vtkNew<vtkImageSlice> slice;
-    slice->SetMapper(mapper);
-    slice->SetUserMatrix(matrix);
-
-    m_renderer->AddViewProp(slice);
-    m_style->SetImageSlice(slice);
-
-    m_renderer->GetActiveCamera()->ApplyTransform(transform);
-    m_renderer->ResetCamera();
 }
 
 void VTKOpenGLWidget::saveImage(vtkImageData *image,
