@@ -41,8 +41,8 @@
 /ReadWriteNiiFile/build
 /WithGraphicsView/.vscode
 /WithGraphicsView/build
-/LesionSegmentation/build
-/LesionSegmentation/.vscode
+/SegmentationIntersection/build
+/SegmentationIntersection/.vscode
 /ImageThreshold/.vscode
 /ImageThreshold/build
 /ReadContouringFile/.vscode
